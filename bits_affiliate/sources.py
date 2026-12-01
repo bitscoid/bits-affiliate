@@ -25,15 +25,12 @@ Aturan (jangan dilonggarkan tanpa alasan):
 """
 
 import argparse
-import hashlib
 import json
 import os
 import shutil
 import sys
 import time
 from pathlib import Path
-
-_HASH_CACHE = {}
 
 # Portabel: root proyek bisa digeser lewat BITS_PROJECTS; cache mengikuti
 # home Hermes pengguna (bukan /root literal), jadi jalan di mesin mana pun.
@@ -99,20 +96,6 @@ def _berkas_sources():
     if not SOURCES.is_dir():
         return []
     return [f for f in SOURCES.iterdir() if f.is_file() and f.suffix.lower() != ".json"]
-
-
-def _hash(path, blok=1 << 20):
-    """SHA-256 isi berkas; dicache per (path, mtime, size) supaya tidak diulang."""
-    st = path.stat()
-    kunci = (str(path), st.st_mtime_ns, st.st_size)
-    if kunci in _HASH_CACHE:
-        return _HASH_CACHE[kunci]
-    h = hashlib.sha256()
-    with path.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(blok), b""):
-            h.update(chunk)
-    _HASH_CACHE[kunci] = h.hexdigest()
-    return _HASH_CACHE[kunci]
 
 
 def _nama_di_artefak(folder):

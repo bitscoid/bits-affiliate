@@ -1,4 +1,4 @@
-"""Logika durasi adaptif: pick_seconds, parse_cost, classify."""
+"""Logika durasi adaptif: parse_cost, classify."""
 
 import os
 import sys
@@ -15,14 +15,6 @@ def ok(kondisi, nama):
     assert kondisi, nama
     lulus += 1
 
-
-# pick_seconds: slider raw max -> durasi terbaik
-ok(flow_stage.pick_seconds(10) == 13, "raw 10 -> 13 dtk")
-ok(flow_stage.pick_seconds(99) == 13, "raw besar -> 13 dtk")
-ok(flow_stage.pick_seconds(7) == 10, "raw 7 -> 10 dtk")
-ok(flow_stage.pick_seconds(8) == 10, "raw 8 -> 10 dtk")
-ok(flow_stage.pick_seconds(5) == 0, "raw 5 -> tak didukung")
-ok(flow_stage.pick_seconds(0) == 0, "raw 0 -> tak didukung")
 
 # parse_cost: chip biaya ID/EN
 ok(flow_stage.parse_cost("Generating will use 48 credits") == 48, "EN 48")

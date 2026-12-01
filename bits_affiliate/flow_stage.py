@@ -34,14 +34,6 @@ COST_MIN = 30  # biaya 10 dtk — batas bawah probe: di bawah ini tak ada yang t
 STEP = [0]
 
 
-def pick_seconds(slider_max):
-    """Durasi terbaik yang sanggup dilakukan akun; 0 = tidak ada yang cocok."""
-    for s in (SECONDS, MIN_SECONDS):
-        if slider_max >= s - 3:
-            return s
-    return 0
-
-
 def parse_cost(text):
     """'Generating will use 48 credits' / '48 kredit' -> 48; gagal -> 0."""
     m = re.search(r"(\d+)\s*(credits|kredit)", text or "", re.I)
