@@ -1,7 +1,7 @@
 """Folder induk hasil: --out kalau diberikan, kalau tidak current directory.
 
-Kunci perilaku portabel: tidak ada path statis di kode, dan tidak ada variabel
-lingkungan yang menyembunyikan folder kerja. Pemanggil yang menentukan.
+Kunci perilaku portabel: folder kerja ditentukan pemanggil — `--out`, atau
+direktori tempat perintah dijalankan.
 """
 
 import os
@@ -47,7 +47,7 @@ def main():
             os.environ["BITS_AFFILIATE_OUT"] = "/tmp/tidak-boleh-dipakai"
             total += 1
             lulus += cek(
-                "variabel lingkungan tidak lagi mempengaruhi",
+                "folder murni dari --out",
                 os.path.realpath(pipeline._hasil_induk()) == os.path.realpath(kerja),
                 pipeline._hasil_induk(),
             )

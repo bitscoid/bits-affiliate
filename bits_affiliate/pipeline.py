@@ -116,9 +116,8 @@ def _hasil_induk(out=None):
 def classify(product, model, seconds=flow_stage.SECONDS):
     """Jenis + prompt image (storyboard) + prompt video untuk bahan & durasi.
 
-    `product` tidak dipakai untuk memilih template (yang menentukan hanya ada
-    atau tidaknya foto model), tapi tetap ada di tanda tangan karena pemanggil
-    meneruskan bahan secara berurutan.
+    Template ditentukan oleh ada/tidaknya foto model; `product` ikut di tanda
+    tangan karena pemanggil meneruskan bahan secara berurutan.
     """
     kind = "product+model" if model else "product-only"
     sec = seconds if seconds in prompts.SPEC else flow_stage.SECONDS

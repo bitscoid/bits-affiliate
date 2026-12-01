@@ -11,8 +11,8 @@
 A production-grade pipeline that turns a product photo — with an optional model
 photo — into a ready-to-post vertical video. **Everything runs in Google Flow**:
 Flow Image (Nano Banana Pro) builds the storyboard sheet, Flow Video
-(Omni 1.2 Flash) renders the clip. No Gemini, no LLM, no API key; just a Chrome
-profile that is already signed in.
+(Omni 1.2 Flash) renders the clip. The only requirement is a Chrome profile
+that is already signed in.
 
 ---
 
@@ -92,7 +92,7 @@ folder. PNG/WebP conversion happens in a throwaway temp dir deleted on exit.
 | `--account email` | starting account (default: first registered) |
 | `--seconds 10\|13` | force duration, skipping the auto probe |
 | `--timeout 900` | per-stage wait budget (seconds) |
-| `--skip-storyboard` | reuse an existing `STORYBOARD.jpeg` + `FLOW.md` (`--skip-gemini` alias) |
+| `--skip-storyboard` | reuse an existing `STORYBOARD.jpeg` + `FLOW.md` |
 | `--skip-flow` | stop after the storyboard — zero credits spent |
 | `--dry-run` | Flow stops right before billing |
 | `--vnc` | visible Chrome on Xvfb + VNC (watch the run) |
@@ -130,8 +130,8 @@ product.jpg (+ model.jpg?)
   output/<slug>.mp4 ── 720×1280 · 13 s (48 credits) or 10 s (30 credits)
 ```
 
-`FLOW.md` is rendered deterministically from `prompts.render_flow_prompt()`;
-there is no AI text generation stage.
+`FLOW.md` is rendered deterministically from `prompts.render_flow_prompt()`
+when the run starts.
 
 ### The probe: measure, don't guess 📏
 
@@ -157,7 +157,7 @@ storyboard chip has been verified inside the prompt bar with a loaded image.
 
 ## 🧪 Testing
 
-No Chrome required — every test runs offline:
+Every test runs offline:
 
 ```bash
 python3 tests/test_check_credits.py    # ID/EN credit parsers + CLI

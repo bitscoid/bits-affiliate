@@ -1,9 +1,9 @@
 """Prompt storyboard Flow (image) + video Flow — templat + blok durasi.
 
 Dua templat (produk saja, produk+model) + `SPEC` per durasi, disusun oleh
-`render_prompt()` — hasil render dijaga byte-identik oleh
-tests/test_prompt_render.py. Menambah durasi = menambah satu entri `SPEC`,
-bukan menyalin berkas.
+`render_image_prompt()` (storyboard) dan `render_flow_prompt()` (video) —
+hasil render dijaga byte-identik oleh tests/test_prompt_render.py. Menambah
+durasi = menambah satu entri `SPEC`, bukan menyalin berkas.
 """
 
 from __future__ import annotations
@@ -92,8 +92,3 @@ def render_flow_prompt(kind: str, detik: int) -> str:
     parts.append(beats)
     parts.append(_FLOW_TAIL.format(**v))
     return "\n".join(parts).strip()
-
-
-def render_prompt(kind: str, detik: int) -> str:
-    """Alias kompatibilitas untuk render_flow_prompt()."""
-    return render_flow_prompt(kind, detik)

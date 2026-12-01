@@ -20,8 +20,8 @@ metadata:
 # bits-affiliate
 
 Product photo (+ optional model photo) → Flow storyboard image → Flow 9:16
-video. Everything runs in Google Flow over Chrome DevTools Protocol (CDP); no
-Gemini, no LLM, no API key.
+video. Everything runs in Google Flow over Chrome DevTools Protocol (CDP); a
+signed-in Chrome profile is the only input.
 
 ```
 [0] PROBE   → account + duration (0 credits; 13 s preferred, 10 s fallback)
@@ -59,7 +59,7 @@ chooses the working folder. (Instalasi BITS memanggilnya dengan `--out /root/Pro
 | `--account email` | starting account (default: first registered) |
 | `--seconds 10\|13` | force duration, skipping the auto probe |
 | `--timeout 900` | per-stage wait budget in seconds; keep ≥ 900 |
-| `--skip-storyboard` | reuse existing STORYBOARD.jpeg + FLOW.md (`--skip-gemini` is an alias) |
+| `--skip-storyboard` | reuse existing STORYBOARD.jpeg + FLOW.md |
 | `--skip-flow` | stop after the storyboard (0 credits) |
 | `--dry-run` | Flow stops right before spending credits |
 | `--out DIR` | parent folder for results (default: current directory) |
@@ -146,7 +146,7 @@ bits-login               # account status board
    stable file to `assets/STORYBOARD.jpeg`.
 
 `FLOW.md` is written before this stage from
-`prompts.render_flow_prompt(kind, seconds)` — deterministic, no AI text.
+`prompts.render_flow_prompt(kind, seconds)` — deterministic, pure Python.
 
 ## Stage 2 — Flow Video
 
