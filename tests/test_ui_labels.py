@@ -1,4 +1,4 @@
-"""Jaga label UI Gemini/Flow tetap dua bahasa (ID + EN).
+"""Jaga label UI Flow tetap dua bahasa (ID + EN).
 
 Regex label hidup di dalam string JS, jadi yang diuji: ALIASES (data) dan
 sumber fungsi (teks regex). Kalau salah satu bahasa hilang saat refactor,
@@ -9,37 +9,30 @@ test ini gagal sebelum UI-nya sempat rusak.
 
 import inspect
 
+from bits_affiliate import flow_image_stage as fis
 from bits_affiliate import flow_stage as fs
-from bits_affiliate import gemini_stage as gs
 
 
 def test_aliases_bilingual():
     assert {"Bahan", "Ingredients"} <= set(fs.ALIASES["Ingredients"])
     assert {"Upload media", "Unggah media"} <= set(fs.ALIASES["Upload media"])
     assert {"Mulai pembuatan", "Start generation"} <= set(fs.ALIASES["Start"])
+    assert {"Image", "Gambar"} <= set(fs.ALIASES["Image"])
 
 
 def _source(*fns):
     return "\n".join(inspect.getsource(f) for f in fns)
 
 
-def test_gemini_labels_bilingual():
-    src = _source(
-        gs._reveal_file_inputs,
-        gs._send,
-        gs._reply_state,
-        gs._pick_mode,
-    )
+def test_image_stage_labels_bilingual():
+    src = _source(fis._apply_image_settings) + fis.MENU_BY_SRC_JS + fis.PICK_QUALITY_JS
     for id_label, en_label in (
-        ("unggah", "upload"),
-        ("kirim pesan", "send message"),
-        ("hentikan", "stop"),
-        ("pemilih mode", "mode picker"),
+        ("opsi lainnya", "more options"),
+        ("ukuran asli", "original size"),
     ):
         assert id_label in src, id_label
         assert en_label in src, en_label
-    # alias item pemilih mode = data, bukan regex di sumber fungsi
-    assert {"auto", "otomatis", "hydrogen"} <= set(gs.MODE_ALIASES)
+    assert fis.IMAGE_MODEL == "Nano Banana Pro"
 
 
 def test_flow_labels_bilingual():

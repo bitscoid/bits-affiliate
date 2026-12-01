@@ -1,3 +1,3 @@
-"""bits-affiliate: foto produk -> storyboard Gemini -> video Google Flow 9:16."""
+"""bits-affiliate: foto produk -> storyboard Flow -> video Flow 9:16."""
 
-__version__ = "3.5.0"
+__version__ = "4.0.0"

@@ -41,19 +41,19 @@ ok(
     pipeline.classify("p", None, 13)[0] == "product-only",
     "13 dtk tanpa model -> product-only",
 )
-ok("exactly 13 seconds" in pipeline.classify("p", "m", 13)[1], "13 dtk -> spec 13")
-ok("exactly 10 seconds" in pipeline.classify("p", None, 10)[1], "10 dtk -> spec 10")
+ok("exactly 13 seconds" in pipeline.classify("p", "m", 13)[2], "13 dtk -> spec 13")
+ok("exactly 10 seconds" in pipeline.classify("p", None, 10)[2], "10 dtk -> spec 10")
 ok(
-    "Wardrobe continuity lock" in pipeline.classify("p", "m", 13)[1],
-    "model -> aturan wardrobe",
+    "Preserve the model's identity" in pipeline.classify("p", "m", 13)[2],
+    "model -> aturan identitas",
 )
 ok(
-    "Wardrobe continuity lock" not in pipeline.classify("p", None, 13)[1],
-    "tanpa model -> no wardrobe",
+    "Preserve the model's identity" not in pipeline.classify("p", None, 13)[2],
+    "tanpa model -> no aturan model",
 )
 # durasi tak dikenal jatuh ke default, tidak meledak
 ok(
-    "exactly 13 seconds" in pipeline.classify("p", None, 99)[1],
+    "exactly 13 seconds" in pipeline.classify("p", None, 99)[2],
     "durasi aneh -> default aman",
 )
 for d in (13, 10):

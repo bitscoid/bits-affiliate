@@ -67,9 +67,11 @@ def log(msg):
 # Flow localises every label; click by stable class plus these aliases.
 ALIASES = {
     "Video": ["Video"],
+    "Image": ["Image", "Gambar"],
     "Ingredients": ["Bahan", "Ingredients"],
     "x1": ["x1"],
     "Upload media": ["Upload media", "Unggah media"],
+    "Nano Banana Pro": ["Nano Banana Pro"],
     "Start": ["Mulai pembuatan", "Start generation", "Mulai"],
 }
 
@@ -550,17 +552,36 @@ async def _generate(c, cost=""):
         raise FlowSetupError(
             "tombol Mulai pembuatan tidak aktif (prompt belum terisi?)"
         )
-    r = await c.eval(r"""
+    box = await c.eval(r"""
     (() => {
       const b = [...document.querySelectorAll('button')].find((e) =>
         /mulai pembuatan|start generation/i.test(e.getAttribute('aria-label') || ''));
-      if (!b) return 'missing';
-      b.click();
-      return 'clicked';
+      if (!b) return null;
+      const r = b.getBoundingClientRect();
+      return [Math.round(r.x + r.width / 2), Math.round(r.y + r.height / 2)];
     })()
     """)
-    if r != "clicked":
-        raise FlowSetupError(f"tidak bisa mulai pembuatan: {r}")
+    if not box:
+        raise FlowSetupError("tombol Mulai pembuatan tidak ditemukan")
+    # JS .click() tidak memulai render di UI sekarang; klik mouse asli (CDP tap)
+    await c.tap(box[0], box[1])
+    # render mulai = prompt dikosongkan atau muncul tile persen
+    for _ in range(12):
+        await asyncio.sleep(2)
+        text = await c.eval(
+            "(() => { const e = document.querySelector("
+            "'[contenteditable=\"true\"]');"
+            " return e ? (e.innerText || '') : ''; })()"
+        )
+        if not (text or "").strip():
+            return
+        pct = await c.eval(
+            "(() => [...document.querySelectorAll('.tile-row')]"
+            ".some((r) => /(\\d+)\\s*%/.test(r.innerText || '')))()"
+        )
+        if pct:
+            return
+    raise FlowSetupError("klik Mulai pembuatan tidak memulai render")
 
 
 async def _press_escape(c):

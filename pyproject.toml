@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "bits-affiliate"
 dynamic = ["version"]
-description = "Foto produk -> storyboard Gemini -> video Google Flow 9:16"
+description = "Foto produk -> storyboard Flow -> video Flow 9:16"
 readme = "SKILL.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }

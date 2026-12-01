@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""bits-affiliate: foto produk (+ model) -> storyboard Gemini -> video Flow.
+"""bits-affiliate: foto produk (+ model) -> storyboard Flow -> video Flow.
 
-Tahap 1  Gemini (/app): STORYBOARD.jpeg + FLOW.md
-Tahap 2  Google Flow: video 9:16, Omni 1.2 Flash, 720p, x1; durasi
+Tahap 1  Google Flow (Image): STORYBOARD.jpeg + FLOW.md   (0 kredit)
+Tahap 2  Google Flow (Video): video 9:16, Omni 1.2 Flash, 720p, x1; durasi
          adaptif — 13 dtk bila akun sanggup, selain itu 10 dtk (diukur
          probe Flow, fase 0, tanpa kredit).
 
@@ -35,7 +35,7 @@ from datetime import datetime
 
 from . import check_credits as cc
 from . import flow_cdp as fc
-from . import flow_stage, gemini_stage, prompts, publish
+from . import flow_image_stage, flow_stage, prompts, publish
 
 # Spec video adaptif: Omni 1.2 Flash, 720p, x1; durasi 13 dtk (48 kredit)
 # atau 10 dtk untuk akun ber-cap rendah — diukur via probe Flow (fase 0).
@@ -67,7 +67,7 @@ def ensure_usable_image(path, workdir):
 
     Google accepts jpeg/png/webp, but a file can carry an image name while
     holding an HTML page (a saved login screen, a failed download). Sniffing the
-    bytes catches that before a run burns minutes in Gemini.
+    bytes catches that before a run burns minutes in Flow.
     """
     if not os.path.exists(path):
         raise SystemExit(f"berkas tidak ada: {path}")
@@ -114,15 +114,18 @@ def _hasil_induk(out=None):
 
 
 def classify(product, model, seconds=flow_stage.SECONDS):
-    """Jenis storyboard + prompt untuk kombinasi bahan dan durasi.
+    """Jenis + prompt image (storyboard) + prompt video untuk bahan & durasi.
 
     `product` tidak dipakai untuk memilih template (yang menentukan hanya ada
     atau tidaknya foto model), tapi tetap ada di tanda tangan karena pemanggil
     meneruskan bahan secara berurutan.
     """
     kind = "product+model" if model else "product-only"
-    return kind, prompts.render_prompt(
-        kind, seconds if seconds in prompts.SPEC else flow_stage.SECONDS
+    sec = seconds if seconds in prompts.SPEC else flow_stage.SECONDS
+    return (
+        kind,
+        prompts.render_image_prompt(kind),
+        prompts.render_flow_prompt(kind, sec),
     )
 
 
@@ -148,13 +151,13 @@ _EXIT = {"kode": 0}
 
 def _jalankan():
     p = argparse.ArgumentParser(
-        description="Bahan produk (+ model) -> storyboard Gemini -> video Flow"
+        description="Bahan produk (+ model) -> storyboard Flow -> video Flow"
     )
     p.add_argument("--product", required=True, help="foto produk")
     p.add_argument("--model", help="foto model (opsional)")
     p.add_argument(
         "--title",
-        help="judul video; kosongkan agar AI isi dari konten storyboard",
+        help="judul video; kosong = turunkan dari nama berkas produk",
     )
     p.add_argument("--slug", help="folder hasil; default dari --title")
     p.add_argument(
@@ -169,12 +172,14 @@ def _jalankan():
     )
     p.add_argument("--timeout", type=int, default=900)
     p.add_argument(
+        "--skip-storyboard",
         "--skip-gemini",
+        dest="skip_storyboard",
         action="store_true",
         help="pakai STORYBOARD.jpeg + FLOW.md yang sudah ada",
     )
     p.add_argument(
-        "--skip-flow", action="store_true", help="berhenti setelah tahap Gemini"
+        "--skip-flow", action="store_true", help="berhenti setelah tahap storyboard"
     )
     p.add_argument(
         "--dry-run", action="store_true", help="Flow berhenti sebelum bayar kredit"
@@ -184,11 +189,6 @@ def _jalankan():
         action="store_true",
         help="mode uji: Chrome tampil di Xvfb + VNC agar proses bisa dilihat "
         "(default: headless)",
-    )
-    p.add_argument(
-        "--mode",
-        default=None,
-        help='mode model Gemini, mis. "Auto" (default: biarkan setelan akun)',
     )
     p.add_argument(
         "--seconds",
@@ -208,21 +208,21 @@ def _jalankan():
             )
         args.account = accounts[0]["account"]
 
-    # Folder sementara: setelah Gemini memberi judul, folder bisa diganti nama.
+    # Folder sementara: judul bisa mengubah slug, folder bisa diganti nama.
     provisional = args.slug or (
         slugify(args.title)
         if args.title
         else slugify(os.path.splitext(os.path.basename(args.product))[0])
     )
     out_dir = os.path.join(_hasil_induk(args.out), provisional)
-    # Jangan menimpa proyek lama tanpa disengaja. Lanjutan (--skip-gemini /
+    # Jangan menimpa proyek lama tanpa disengaja. Lanjutan (--skip-storyboard /
     # --skip-flow / --dry-run) memang memakai artefak sebelumnya, jadi diizinkan;
     # mulai dari nol dengan slug yang sudah terisi harus ditolak.
-    lanjutan = args.skip_gemini or args.skip_flow or args.dry_run
+    lanjutan = args.skip_storyboard or args.skip_flow or args.dry_run
     if os.path.isdir(out_dir) and os.listdir(out_dir) and not lanjutan:
         raise SystemExit(
             f"{out_dir} sudah ada dan tidak kosong — pakai --slug lain, "
-            f"atau tambahkan --skip-gemini untuk melanjutkan tahap Flow"
+            f"atau tambahkan --skip-storyboard untuk melanjutkan tahap Flow"
         )
     os.makedirs(out_dir, exist_ok=True)
     # Struktur standar BITS: video jadi dan publish.txt di output/, bahan di assets/.
@@ -260,14 +260,14 @@ def _jalankan():
         raise
 
     # ---- fase 0: probe Flow — ukur cap durasi + biaya per akun, lalu
-    # pilih akun + durasi SEBELUM stage Gemini (template prompt ikut
+    # pilih akun + durasi SEBELUM stage storyboard (template prompt ikut
     # durasi). Tanpa kredit terbakar: berhenti sebelum upload/prompt.
     caps_file = os.path.join(fc.HOME, "caps.json")
     caps = {}
     if os.path.exists(caps_file):
         caps = json.load(open(caps_file, encoding="utf-8"))
 
-    if args.seconds or args.skip_gemini or args.skip_flow:
+    if args.seconds or args.skip_storyboard or args.skip_flow:
         # durasi dipaksa manual, atau artefak sudah ada (diasumsikan
         # versi 13 dtk): tidak ada keputusan durasi otomatis
         if not args.seconds:
@@ -322,13 +322,16 @@ def _jalankan():
             flush=True,
         )
 
-    kind, prompt = classify(product, model, args.seconds)
+    kind, image_prompt, flow_prompt = classify(product, model, args.seconds)
 
     storyboard = os.path.join(out_dir, "assets", "STORYBOARD.jpeg")
     flow_md = os.path.join(out_dir, "FLOW.md")
 
     print(f"akun    : {args.account}")
-    print(f"jenis   : {kind}  (prompt {args.seconds} dtk, {len(prompt)} char)")
+    print(
+        f"jenis   : {kind}  (image {len(image_prompt)} char, "
+        f"video {len(flow_prompt)} char)"
+    )
     print(f"durasi  : {args.seconds} dtk (biaya ~{biaya} kredit)")
     print(f"folder  : {out_dir}", flush=True)
 
@@ -338,65 +341,66 @@ def _jalankan():
 
     summary = {"account": args.account, "kind": kind, "dir": out_dir}
 
-    # ---- stage 1 (rotasi akun: kuota gambar harian tiap akun terbatas)
-    if args.skip_gemini:
+    # ---- stage 1 di Flow: storyboard image (0 kredit; rotasi hanya kuota)
+    if args.skip_storyboard:
         for f in (storyboard, flow_md):
             if not os.path.exists(f):
-                raise SystemExit(f"--skip-gemini tapi {f} tidak ada")
-        summary["gemini"] = "dilewati"
+                raise SystemExit(f"--skip-storyboard tapi {f} tidak ada")
+        summary["storyboard"] = "dilewati"
         g = {}
-        print("gemini  : dilewati (pakai berkas yang ada)", flush=True)
+        print("storybrd: dilewati (pakai berkas yang ada)", flush=True)
     else:
+        with open(flow_md, "w", encoding="utf-8") as fh:
+            fh.write(flow_prompt + "\n")
         images = [product] + ([model] if model else [])
         urutan1 = [args.account] + [
             a["account"] for a in fc.list_accounts() if a["account"] != args.account
         ]
-        MAX_AKUN_GEMINI = 3  # tiap percobaan bisa ~7-15 mnt (2 attempt di dalam)
+        MAX_AKUN_STORYBOARD = 3  # kuota image per akun terbatas
         dicoba1, gagal1 = set(), []
         g = None
-        akun_gemini = None
+        akun_storyboard = None
         for acc in urutan1:
-            if len(dicoba1) >= MAX_AKUN_GEMINI:
+            if len(dicoba1) >= MAX_AKUN_STORYBOARD:
                 break
             dicoba1.add(acc)
-            print(f"gemini  : {acc}", flush=True)
+            print(f"storybrd: {acc}", flush=True)
             try:
-                g = gemini_stage.run_stage(
+                g = flow_image_stage.run_stage(
                     acc,
                     images,
-                    prompt,
+                    image_prompt,
                     out_dir,
                     timeout=args.timeout,
                     visible=args.visible,
-                    mode=args.mode,
                 )
-                akun_gemini = acc
+                akun_storyboard = acc
                 break
             except SystemExit as e:
                 gagal1.append((acc, str(e)))
                 print(
-                    f"[gemini] {acc}: {str(e)[:140]} — lanjut akun lain",
+                    f"[storybrd] {acc}: {str(e)[:140]} — lanjut akun lain",
                     file=sys.stderr,
                     flush=True,
                 )
         if g is None:
             raise SystemExit(
-                "SEMUA AKUN GAGAL di tahap Gemini "
+                "SEMUA AKUN GAGAL di tahap storyboard (Flow Image) "
                 f"({', '.join(a for a, _ in gagal1)}). "
                 "Kemungkinan kuota gambar harian tiap akun sudah habis — "
                 "coba lagi besok."
             )
-        summary["gemini_account"] = akun_gemini
-        summary["gemini"] = g
+        summary["storyboard_account"] = akun_storyboard
+        summary["storyboard"] = g
         print(
-            f"gemini  : {g['images_attached']} gambar, storyboard "
+            f"storybrd: {g['images_attached']} bahan, sheet "
             f"{g['storyboard']['bytes'] // 1024} KB "
             f"({g['storyboard']['w']}x{g['storyboard']['h']}), "
             f"prompt {g['prompt_chars']} char",
             flush=True,
         )
 
-    # ---- judul otomatis dari konten storyboard Gemini
+    # ---- judul: --title, kalau kosong pakai nama berkas produk
     title = args.title
     if not title:
         hint = (g.get("title_hint") or "").strip()
@@ -429,7 +433,7 @@ def _jalankan():
     # membuat chip tidak menempel, dan pipeline mencoba SEMUA akun sia-sia.
     if not args.skip_flow and not os.path.isfile(storyboard):
         raise SystemExit(
-            f"storyboard tidak ada: {storyboard} — jalankan tanpa --skip-gemini "
+            f"storyboard tidak ada: {storyboard} — jalankan tanpa --skip-storyboard "
             "atau taruh STORYBOARD.jpeg di assets/"
         )
 
