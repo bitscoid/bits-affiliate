@@ -172,7 +172,6 @@ def _jalankan():
     p.add_argument("--timeout", type=int, default=900)
     p.add_argument(
         "--skip-storyboard",
-        "--skip-gemini",
         dest="skip_storyboard",
         action="store_true",
         help="pakai STORYBOARD.jpeg + FLOW.md yang sudah ada",
