@@ -3,6 +3,7 @@
 Dipakai saat caption perlu diganti (channel, status, tema salah) setelah video
 sudah jadi. Tidak menyentuh mp4, tidak memanggil Flow, nol kredit.
 """
+
 import argparse
 import os
 import sys
@@ -18,15 +19,25 @@ def main():
         description="Tulis ulang publish.txt untuk proyek affiliate.",
     )
     ap.add_argument("slug", help="nama folder proyek (atau path lengkapnya)")
-    ap.add_argument("--out", default=DEFAULT_ROOT,
-                    help="folder induk proyek (default: current directory)")
-    ap.add_argument("--channel", default="BITS Style",
-                    help="header # CHANNEL (default: BITS Style)")
-    ap.add_argument("--status", default=None,
-                    help="header # STATUS (default: SIAP bila mp4 ada, "
-                         "BELUM-ADA-VIDEO bila belum)")
-    ap.add_argument("--seconds", type=int, default=None,
-                    help="paksa durasi (default: probe file mp4)")
+    ap.add_argument(
+        "--out",
+        default=DEFAULT_ROOT,
+        help="folder induk proyek (default: current directory)",
+    )
+    ap.add_argument(
+        "--channel", default="BITS Style", help="header # CHANNEL (default: BITS Style)"
+    )
+    ap.add_argument(
+        "--status",
+        default=None,
+        help="header # STATUS (default: SIAP bila mp4 ada, BELUM-ADA-VIDEO bila belum)",
+    )
+    ap.add_argument(
+        "--seconds",
+        type=int,
+        default=None,
+        help="paksa durasi (default: probe file mp4)",
+    )
     a = ap.parse_args()
 
     out_dir = a.slug if os.path.isdir(a.slug) else os.path.join(a.out, a.slug)

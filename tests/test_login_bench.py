@@ -133,8 +133,13 @@ def test_probe_kills_orphan_before_start():
     """Port CDP mati tapi proses Chrome masih ada -> stop_chrome dulu."""
     with isolated(), stub_open():
         lb.add_account("a@b.co")
-        asli = (lb.fc._cdp_alive, lb.fc._pids_on_port,
-                lb.fc.stop_chrome, lb.fc.ensure_chrome, lb.fc.run)
+        asli = (
+            lb.fc._cdp_alive,
+            lb.fc._pids_on_port,
+            lb.fc.stop_chrome,
+            lb.fc.ensure_chrome,
+            lb.fc.run,
+        )
         urutan = []
         try:
             lb.fc._cdp_alive = lambda port: False
@@ -144,8 +149,13 @@ def test_probe_kills_orphan_before_start():
             lb.fc.run = lambda fn, port: {"url": "", "who": "a@b.co"}
             lb.probe("a@b.co")
         finally:
-            (lb.fc._cdp_alive, lb.fc._pids_on_port,
-             lb.fc.stop_chrome, lb.fc.ensure_chrome, lb.fc.run) = asli
+            (
+                lb.fc._cdp_alive,
+                lb.fc._pids_on_port,
+                lb.fc.stop_chrome,
+                lb.fc.ensure_chrome,
+                lb.fc.run,
+            ) = asli
         assert urutan[:2] == ["stop", "start"], urutan
 
 

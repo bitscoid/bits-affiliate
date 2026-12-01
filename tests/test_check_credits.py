@@ -76,9 +76,11 @@ def test_reset_soonest_by_date_not_alphabet():
     # `now` disuntik: tanpa itu tes rapuh — begitu tanggal sistem melewati 23 Nov,
     # reset itu dianggap tahun depan dan urutannya terbalik secara sah.
     from datetime import datetime
+
     now = datetime(2026, 11, 1, 9, 0)
     assert cc.reset_dt("23 Dec pukul 05.00", now) > cc.reset_dt(
-        "23 Nov pukul 05.00", now)
+        "23 Nov pukul 05.00", now
+    )
     assert cc.reset_dt("Dec 1 at 7:00 AM", now) > cc.reset_dt("Nov 23 at 8:22 AM", now)
 
 

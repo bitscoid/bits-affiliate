@@ -133,9 +133,7 @@ def main():
             os.path.exists(os.path.join(d, "output", "publish.txt")),
         )
         total += 1
-        lulus += cek(
-            "naskah dibaca dari script.txt", "Kenali wanginya" in teks
-        )
+        lulus += cek("naskah dibaca dari script.txt", "Kenali wanginya" in teks)
 
         # 9. deskripsi 30-45 kata (aturan caption BITS)
         d6 = _proyek(

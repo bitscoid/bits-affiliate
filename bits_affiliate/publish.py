@@ -13,6 +13,7 @@ lain membacanya tanpa perubahan.
 Naskah VO dipakai sebagai bahan caption supaya janji video tidak melenceng dari
 yang diucapkan. Produk/tema diambil dari `sumber.json` + nama berkas bahan.
 """
+
 import json
 import os
 import re
@@ -22,22 +23,37 @@ from datetime import datetime
 # Tagar per tema. Dicocokkan ke nama berkas/slug produk; yang tidak cocok
 # jatuh ke `umum` supaya caption tetap terbit (bukan gagal senyap).
 TEMA = {
-    "parfum": (["parfum", "wangi", "fragrance", "scent"],
-               ["parfum", "wangi", "fragrance", "beautyreviews",
-                "rekomendasiparfum", "affiliate"]),
-    "perawatan": (["skincare", "serum", "sabun", "lotion", "krim", "pelembab"],
-                  ["skincare", "perawatankulit", "beautyreviews",
-                   "reviewproduk", "affiliate"]),
-    "fashion": (["baju", "hijab", "kaos", "celana", "tas", "sepatu", "sandal"],
-                ["fashion", "ootd", "rekomendasifashion", "reviewproduk",
-                 "affiliate"]),
-    "rumah": (["dapur", "kompor", "kulkas", "rak", "sapu", "lampu", "rumah"],
-              ["peralatanrumah", "tipsrumah", "reviewproduk", "rumah tangga",
-               "affiliate"]),
-    "gadget": (["hp", "charger", "kabel", "headset", "earphone", "laptop", "mouse"],
-               ["gadget", "aksesorishp", "reviewproduk", "tipsgadget", "affiliate"]),
-    "umum": ([], ["reviewproduk", "rekomendasi", "affiliate", "belanjaonline",
-                  "unboxing"]),
+    "parfum": (
+        ["parfum", "wangi", "fragrance", "scent"],
+        [
+            "parfum",
+            "wangi",
+            "fragrance",
+            "beautyreviews",
+            "rekomendasiparfum",
+            "affiliate",
+        ],
+    ),
+    "perawatan": (
+        ["skincare", "serum", "sabun", "lotion", "krim", "pelembab"],
+        ["skincare", "perawatankulit", "beautyreviews", "reviewproduk", "affiliate"],
+    ),
+    "fashion": (
+        ["baju", "hijab", "kaos", "celana", "tas", "sepatu", "sandal"],
+        ["fashion", "ootd", "rekomendasifashion", "reviewproduk", "affiliate"],
+    ),
+    "rumah": (
+        ["dapur", "kompor", "kulkas", "rak", "sapu", "lampu", "rumah"],
+        ["peralatanrumah", "tipsrumah", "reviewproduk", "rumah tangga", "affiliate"],
+    ),
+    "gadget": (
+        ["hp", "charger", "kabel", "headset", "earphone", "laptop", "mouse"],
+        ["gadget", "aksesorishp", "reviewproduk", "tipsgadget", "affiliate"],
+    ),
+    "umum": (
+        [],
+        ["reviewproduk", "rekomendasi", "affiliate", "belanjaonline", "unboxing"],
+    ),
 }
 
 
@@ -91,9 +107,19 @@ def _durasi(video, detik=None):
     for kandidat in (video, os.path.join(os.getcwd(), video)):
         try:
             out = subprocess.run(
-                ["ffprobe", "-v", "error", "-show_entries", "format=duration",
-                 "-of", "csv=p=0", kandidat],
-                capture_output=True, text=True, timeout=30,
+                [
+                    "ffprobe",
+                    "-v",
+                    "error",
+                    "-show_entries",
+                    "format=duration",
+                    "-of",
+                    "csv=p=0",
+                    kandidat,
+                ],
+                capture_output=True,
+                text=True,
+                timeout=30,
             ).stdout.strip()
             if out:
                 return f"{float(out):.1f}"
@@ -102,9 +128,16 @@ def _durasi(video, detik=None):
     return "0.0"
 
 
-def bangun(slug: str, produk: str = "", naskah: str = "", detik=None,
-           channel: str = "BITS Style", status: str = "SIAP",
-           video=None, sumber=None) -> str:
+def bangun(
+    slug: str,
+    produk: str = "",
+    naskah: str = "",
+    detik=None,
+    channel: str = "BITS Style",
+    status: str = "SIAP",
+    video=None,
+    sumber=None,
+) -> str:
     """Hasilkan isi publish.txt (string). Tidak menulis apa pun."""
     naskah = naskah or ""
     kal = _kalimat(naskah)
@@ -128,7 +161,9 @@ def bangun(slug: str, produk: str = "", naskah: str = "", detik=None,
         video = f"{slug}/{slug}.mp4"
 
     sumber = sumber or {}
-    bahan = ", ".join(sumber.get("berkas") or []) or (os.path.basename(produk) if produk else "-")
+    bahan = ", ".join(sumber.get("berkas") or []) or (
+        os.path.basename(produk) if produk else "-"
+    )
     waktu = sumber.get("waktu") or datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     return f"""# PROYEK : {slug}
@@ -137,7 +172,7 @@ def bangun(slug: str, produk: str = "", naskah: str = "", detik=None,
 # DURASI : {_durasi(video, detik)}
 # JUDUL  : {judul}
 # STATUS : {status}
-# UPDATE : {datetime.now().strftime('%Y-%m-%d')} (publish.txt dibuat pipeline bits-affiliate)
+# UPDATE : {datetime.now().strftime("%Y-%m-%d")} (publish.txt dibuat pipeline bits-affiliate)
 
 === TikTok
 {desk}
@@ -174,8 +209,9 @@ def tulis(out_dir: str, **kw) -> str:
     return path
 
 
-def dari_proyek(out_dir: str, channel: str = "BITS Style", detik=None,
-                status: str = "SIAP") -> str:
+def dari_proyek(
+    out_dir: str, channel: str = "BITS Style", detik=None, status: str = "SIAP"
+) -> str:
     """Cara pakai paling ringkas: baca `sumber.json` + `script.txt` di proyek.
 
     Ini yang dipanggil pipeline pada `atexit`, jadi setiap video affiliate
@@ -199,8 +235,11 @@ def dari_proyek(out_dir: str, channel: str = "BITS Style", detik=None,
     nama_mp4 = f"{slug}.mp4"
     if not os.path.exists(os.path.join(out_video, nama_mp4)):
         # nama video bisa beda dari slug; pakai mp4 apa pun di output/
-        lain = [x for x in sorted(os.listdir(out_video)) if x.endswith(".mp4")] \
-            if os.path.isdir(out_video) else []
+        lain = (
+            [x for x in sorted(os.listdir(out_video)) if x.endswith(".mp4")]
+            if os.path.isdir(out_video)
+            else []
+        )
         if lain:
             nama_mp4 = lain[0]
     video = f"{slug}/output/{nama_mp4}"
@@ -210,6 +249,14 @@ def dari_proyek(out_dir: str, channel: str = "BITS Style", detik=None,
         status = "BELUM-ADA-VIDEO"
     if detik is None:
         detik = _durasi(os.path.join(out_video, nama_mp4))
-    return tulis(out_dir, slug=slug, produk=produk, naskah=naskah,
-                 detik=detik, channel=channel, status=status,
-                 video=video, sumber=sumber)
+    return tulis(
+        out_dir,
+        slug=slug,
+        produk=produk,
+        naskah=naskah,
+        detik=detik,
+        channel=channel,
+        status=status,
+        video=video,
+        sumber=sumber,
+    )
