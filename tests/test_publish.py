@@ -47,13 +47,13 @@ def cek(nama, syarat, detail=""):
 def main():
     lulus = total = 0
     with tempfile.TemporaryDirectory() as tmp:
-        # 1. header 6 baris, berawalan "# "
+        # 1. header 7 baris, berawalan "# "
         d = _proyek(tmp)
         isi = publish.dari_proyek(d)
         teks = open(isi).read()
         header = [line for line in teks.splitlines() if line.startswith("# ")]
         total += 1
-        lulus += cek("header 6 baris", len(header) == 6, f"dapat {len(header)}")
+        lulus += cek("header 7 baris", len(header) == 7, f"dapat {len(header)}")
         total += 1
         lulus += cek(
             "header diawali '# '", all(line.startswith("# ") for line in header)

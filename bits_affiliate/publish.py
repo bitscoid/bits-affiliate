@@ -6,7 +6,7 @@ harus bisa dijadwalkan tanpa kerja manual, jadi pencatatannya bagian dari pipeli
 `sumber.json`, dan bisa dijalankan ulang sendiri bila caption perlu diganti.
 
 Bentuk berkasnya sama dengan publish.txt video BITS lain (folder proyek video):
-header 6 baris `# `, lalu blok `=== TikTok`, `=== Instagram Reels`,
+header 7 baris `# `, lalu blok `=== TikTok`, `=== Instagram Reels`,
 `=== YouTube Shorts`. Dengan begitu `buffer-rencana-penuh.py` dan skrip Buffer
 lain membacanya tanpa perubahan.
 
@@ -135,6 +135,7 @@ def bangun(slug: str, produk: str = "", naskah: str = "", detik=None,
 # VIDEO  : {video}
 # CHANNEL: {channel}
 # DURASI : {_durasi(video, detik)}
+# JUDUL  : {judul}
 # STATUS : {status}
 # UPDATE : {datetime.now().strftime('%Y-%m-%d')} (publish.txt dibuat pipeline bits-affiliate)
 
@@ -154,7 +155,7 @@ Judul: {judul}
 
 {tag} #Shorts
 
-CATATAN
+=== CATATAN
 - Tema terdeteksi: {tema}. Tagar mengikuti tema; ganti bila produk sebenarnya lain.
 - Judul diambil dari kalimat penutup naskah VO, supaya caption tidak menjanjikan hal yang tidak diucapkan video.
 - Bahan: {bahan}. Proyek dibuat {waktu}.
