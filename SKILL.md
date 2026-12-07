@@ -86,10 +86,13 @@ lokasinya, dan konversi berjalan di folder sementara.
 
 - `publish.txt` — Buffer-ready caption (header `# ` lines + `=== TikTok`,
   `=== Instagram Reels`, `=== YouTube Shorts` blocks), written automatically
-  on every exit. Description comes from `script.txt`, tags from the detected
-  theme, never prices or "contact us" CTA. `# STATUS` is honest:
-  `BELUM-ADA-VIDEO` when the mp4 does not exist. Rewrite anytime:
-  `bits-publish <slug> [--channel C] [--status S]`.
+  on every exit. Description uses `script.txt` bila ada (pipeline ini tidak
+  menulisnya — sediakan manual bila mau caption khusus), else fallback
+  generik; tags from the detected theme, never prices or "contact us" CTA.
+  `# STATUS` is honest: `BELUM-ADA-VIDEO` when the mp4 does not exist.
+  Rewrite anytime: `bits-publish <slug> [--channel C] [--status S]
+  [--out DIR] [--seconds N]` — `--out` default folder saat ini, `--seconds`
+  default probe mp4.
 - `sumber.json` — provenance written on every exit: `slug`, `waktu`, `berkas`,
   `perintah`, `exit`. `bits-sources bersihkan` reads it — never guess from
   folder names.
@@ -105,7 +108,7 @@ bits-sources ambil [--dry-run]  # move new cache images into Sources
 bits-sources bersihkan [--dry-run]  # empty Sources once a project finished
 ```
 
-`besihkan` refuses to run while no project has finished.
+`bersihkan` refuses to run while no project has finished.
 
 ## Credits — one rule
 
